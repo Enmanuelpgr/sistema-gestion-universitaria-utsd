@@ -1,0 +1,3 @@
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'C:\Users\enman\Desktop\proyecto-sgu\ms-academico'; .\mvnw.cmd spring-boot:run"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'C:\Users\enman\Desktop\proyecto-sgu\ms-campus'; .\mvnw.cmd spring-boot:run"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'C:\Users\enman\Desktop\proyecto-sgu\ms-asistente-ia'; .\mvnw.cmd spring-boot:run"

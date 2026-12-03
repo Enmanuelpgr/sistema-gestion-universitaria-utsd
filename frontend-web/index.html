@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTSD · Universidad Tecnológica de Santo Domingo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container"></div>
+ 
+  <!-- ========== LOGIN LIQUID GLASS ========== -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-card">
+      <div class="login-head">
+        <!-- Escudo Institucional UTSD (Dimensional) -->
+        <svg width="74" height="82" viewBox="0 0 120 132" fill="none" style="filter:drop-shadow(0 8px 16px rgba(11,37,69,0.28));" aria-label="Escudo UTSD">
+          <defs>
+            <linearGradient id="gl-gold" x1="10" y1="8" x2="110" y2="124" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF2B8"/>
+              <stop offset="32%" stop-color="#E0B143"/>
+              <stop offset="68%" stop-color="#A67416"/>
+              <stop offset="100%" stop-color="#F5D87A"/>
+            </linearGradient>
+            <radialGradient id="gl-navy" cx="40%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#2563AE"/>
+              <stop offset="55%" stop-color="#113463"/>
+              <stop offset="100%" stop-color="#071830"/>
+            </radialGradient>
+            <linearGradient id="gl-sheen" x1="18" y1="12" x2="90" y2="75" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="gl-pageL" x1="36" y1="48" x2="59" y2="71" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <linearGradient id="gl-pageR" x1="84" y1="48" x2="61" y2="71" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8FAFC"/>
+              <stop offset="100%" stop-color="#94A3B8"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 5L109 21V62C109 94 87 117 60 127C33 117 11 94 11 62V21L60 5Z" fill="url(#gl-gold)"/>
+          <path d="M60 11L103 25V61C103 90 83 110 60 120C37 110 17 90 17 61V25L60 11Z" fill="url(#gl-navy)"/>
+          <path d="M60 15L99 28V61C99 86 81 105 60 114C39 105 21 86 21 61V28L60 15Z" stroke="url(#gl-gold)" stroke-opacity="0.55" stroke-width="1.2"/>
+          <path d="M17 25L60 11L103 25V47C79 60 41 60 17 47V25Z" fill="url(#gl-sheen)"/>
+          <!-- Estrella guía -->
+          <path d="M60 21L62.4 28.2L69.5 30.5L62.4 32.8L60 40L57.6 32.8L50.5 30.5L57.6 28.2L60 21Z" fill="url(#gl-gold)"/>
+          <circle cx="44" cy="30.5" r="2" fill="#F5D87A" opacity="0.85"/>
+          <circle cx="76" cy="30.5" r="2" fill="#F5D87A" opacity="0.85"/>
+          <!-- Libro abierto dimensional -->
+          <path d="M32 50C42 46 53 47 60 52C67 47 78 46 88 50V73C78 69 67 70 60 75C53 70 42 69 32 73V50Z" fill="url(#gl-gold)"/>
+          <path d="M35 48C44 45 53 46 59 51V71C53 67 44 66 35 69V48Z" fill="url(#gl-pageL)"/>
+          <path d="M85 48C76 45 67 46 61 51V71C67 67 76 66 85 69V48Z" fill="url(#gl-pageR)"/>
+          <path d="M40 54H54M40 59H54M40 64H52M66 54H80M66 59H80M68 64H80" stroke="#64748B" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+          <!-- Arco tecnológico sutil -->
+          <path d="M40 78Q60 85 80 78" stroke="url(#gl-gold)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="40" cy="78" r="2.3" fill="#FFF2B8"/><circle cx="60" cy="81.5" r="2.6" fill="#FFF2B8"/><circle cx="80" cy="78" r="2.3" fill="#FFF2B8"/>
+          <!-- Listón grabado UTSD -->
+          <rect x="27" y="87" width="66" height="19" rx="9.5" fill="url(#gl-gold)" stroke="#78500D" stroke-width="0.9"/>
+          <text x="60" y="100.5" text-anchor="middle" fill="#0A1F3D" font-family="Georgia, serif" font-weight="700" font-size="12.5" letter-spacing="2">UTSD</text>
+        </svg>
+        <h2>Universidad Tecnológica de Santo Domingo</h2>
+        <p>Portal Académico · Inicia sesión para continuar</p>
+      </div>
+      <div class="login-role-switch">
+        <button type="button" class="login-role-btn" data-login-role="PROFESOR"><i data-lucide="briefcase"></i>Profesor</button>
+        <button type="button" class="login-role-btn active" data-login-role="ESTUDIANTE"><i data-lucide="user"></i>Estudiante</button>
+        <button type="button" class="login-role-btn" data-login-role="ADMIN"><i data-lucide="shield-check"></i>Administrador</button>
+      </div>
+      <form id="form-login" class="login-form">
+        <input id="login-usuario" type="text" placeholder="Tu matrícula (ej. 2024-0001)" value="2024-0001" required />
+        <input id="login-password" type="password" placeholder="Contraseña" value="1234" required />
+        <button id="btn-login-submit" type="submit" class="btn btn-primary"><i data-lucide="log-in"></i>Iniciar Sesión</button>
+      </form>
+      <p id="login-hint" class="login-hint">Acceso demo Estudiante: matrícula 2024-0001 o 2024-0002 · Clave: 1234</p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOPBAR LIMPIA (SIN INDICADORES DE PUERTOS) -->
+    <header class="glass-bar topbar">
+      <div class="brand">
+        <svg width="48" height="53" viewBox="0 0 120 132" fill="none" style="flex-shrink:0;filter:drop-shadow(0 5px 10px rgba(11,37,69,0.22));" aria-label="Escudo UTSD">
+          <defs>
+            <linearGradient id="gt-gold" x1="10" y1="8" x2="110" y2="124" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF2B8"/>
+              <stop offset="32%" stop-color="#E0B143"/>
+              <stop offset="68%" stop-color="#A67416"/>
+              <stop offset="100%" stop-color="#F5D87A"/>
+            </linearGradient>
+            <radialGradient id="gt-navy" cx="40%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#2563AE"/>
+              <stop offset="55%" stop-color="#113463"/>
+              <stop offset="100%" stop-color="#071830"/>
+            </radialGradient>
+            <linearGradient id="gt-sheen" x1="18" y1="12" x2="90" y2="75" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="gt-pageL" x1="36" y1="48" x2="59" y2="71" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#CBD5E1"/>
+            </linearGradient>
+            <linearGradient id="gt-pageR" x1="84" y1="48" x2="61" y2="71" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F8FAFC"/>
+              <stop offset="100%" stop-color="#94A3B8"/>
+            </linearGradient>
+          </defs>
+          <path d="M60 5L109 21V62C109 94 87 117 60 127C33 117 11 94 11 62V21L60 5Z" fill="url(#gt-gold)"/>
+          <path d="M60 11L103 25V61C103 90 83 110 60 120C37 110 17 90 17 61V25L60 11Z" fill="url(#gt-navy)"/>
+          <path d="M60 15L99 28V61C99 86 81 105 60 114C39 105 21 86 21 61V28L60 15Z" stroke="url(#gt-gold)" stroke-opacity="0.55" stroke-width="1.2"/>
+          <path d="M17 25L60 11L103 25V47C79 60 41 60 17 47V25Z" fill="url(#gt-sheen)"/>
+          <path d="M60 21L62.4 28.2L69.5 30.5L62.4 32.8L60 40L57.6 32.8L50.5 30.5L57.6 28.2L60 21Z" fill="url(#gt-gold)"/>
+          <circle cx="44" cy="30.5" r="2" fill="#F5D87A" opacity="0.85"/>
+          <circle cx="76" cy="30.5" r="2" fill="#F5D87A" opacity="0.85"/>
+          <path d="M32 50C42 46 53 47 60 52C67 47 78 46 88 50V73C78 69 67 70 60 75C53 70 42 69 32 73V50Z" fill="url(#gt-gold)"/>
+          <path d="M35 48C44 45 53 46 59 51V71C53 67 44 66 35 69V48Z" fill="url(#gt-pageL)"/>
+          <path d="M85 48C76 45 67 46 61 51V71C67 67 76 66 85 69V48Z" fill="url(#gt-pageR)"/>
+          <path d="M40 54H54M40 59H54M40 64H52M66 54H80M66 59H80M68 64H80" stroke="#64748B" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+          <path d="M40 78Q60 85 80 78" stroke="url(#gt-gold)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="40" cy="78" r="2.3" fill="#FFF2B8"/><circle cx="60" cy="81.5" r="2.6" fill="#FFF2B8"/><circle cx="80" cy="78" r="2.3" fill="#FFF2B8"/>
+          <rect x="27" y="87" width="66" height="19" rx="9.5" fill="url(#gt-gold)" stroke="#78500D" stroke-width="0.9"/>
+          <text x="60" y="100.5" text-anchor="middle" fill="#0A1F3D" font-family="Georgia, serif" font-weight="700" font-size="12.5" letter-spacing="2">UTSD</text>
+        </svg>
+        <div>
+          <h1>Universidad Tecnológica de Santo Domingo</h1>
+          <p>Portal Académico · UTSD</p>
+        </div>
+      </div>
+      <div class="user-controls">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="btn-logout" type="button" class="btn btn-ghost btn-sm"><i data-lucide="log-out"></i>Salir</button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE: SIDEBAR MINIMALISTA + VENTANAS FLOTANTES -->
+    <div class="workspace-layout">
+      <aside class="glass-sidebar">
+        <nav class="sidebar-nav" role="tablist">
+          <div class="nav-section-title prof-only">Portal Docente</div>
+          <button class="side-btn prof-only active" data-tab="prof-inicio"><i data-lucide="layout-grid"></i><span>Resumen Docente</span></button>
+          <button class="side-btn prof-only" data-tab="prof-asistencia"><i data-lucide="clipboard-check"></i><span>Pase de Lista</span></button>
+          <button class="side-btn prof-only" data-tab="prof-notas"><i data-lucide="file-pen-line"></i><span>Publicar Notas</span></button>
+          <div class="nav-section-title student-only">Mi Espacio</div>
+          <button class="side-btn student-only active" data-tab="est-inicio"><i data-lucide="layout-grid"></i><span>Resumen</span></button>
+          <button class="side-btn student-only" data-tab="est-seleccion"><i data-lucide="list-checks"></i><span>Selección de Materias</span></button>
+          <button class="side-btn student-only" data-tab="est-notas"><i data-lucide="award"></i><span>Histórico de Notas</span></button>
+          <button class="side-btn student-only" data-tab="est-pagos"><i data-lucide="credit-card"></i><span>Estado Financiero</span></button>
+
+          <div class="nav-section-title admin-only">Administración</div>
+          <button class="side-btn admin-only active" data-tab="academico"><i data-lucide="book-open"></i><span>Gestión Académica</span></button>
+
+          <div class="nav-section-title">Campus UTSD</div>
+          <button class="side-btn" data-tab="institucional"><i data-lucide="megaphone"></i><span>Anuncios y Procesos</span></button>
+          <button class="side-btn" data-tab="campus"><i data-lucide="map-pin"></i><span>Mapa y Horarios</span></button>
+          <button class="side-btn" data-tab="asistente"><i data-lucide="sparkles"></i><span>Asistente UTSD IA</span></button>
+        </nav>
+
+        <div class="sidebar-profile" style="margin-top:auto;">
+          <div id="sidebar-avatar" class="avatar-circle" style="width:42px;height:42px;font-size:0.9rem;margin-bottom:6px;">UT</div>
+          <strong id="sidebar-nombre">Usuario</strong>
+          <span id="sidebar-subtitulo">Sesión activa</span>
+          <span id="sidebar-recinto"></span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+
+        <!-- ========== PROFESOR 1: RESUMEN DOCENTE ========== -->
+        <section id="tab-prof-inicio" class="tab-panel prof-only">
+          <div id="prof-welcome-bar" class="welcome-bar"></div>
+          <div id="prof-bento-kpis" class="bento-kpis"></div>
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="calendar-clock"></i> Mis Asignaturas y Horarios Asignados</h2></div>
+            <div class="table-wrap"><table id="prof-tabla-horarios"></table></div>
+          </article>
+        </section>
+
+        <!-- ========== PROFESOR 2: PASE DE LISTA ========== -->
+        <section id="tab-prof-asistencia" class="tab-panel prof-only">
+          <article class="glass-card">
+            <div class="card-header">
+              <h2><i data-lucide="clipboard-check"></i> Pase de Lista de Estudiantes</h2>
+              <span id="prof-asis-resumen" class="chip-muted">Presentes: 0</span>
+            </div>
+            <div class="inline-bar" style="margin-bottom:14px;">
+              <select id="prof-asis-materia"></select>
+              <input id="prof-asis-fecha" type="date" style="max-width:190px;" />
+              <button id="btn-todos-presentes" type="button" class="btn btn-ghost"><i data-lucide="check-check"></i>Todos Presentes</button>
+              <button id="btn-guardar-asistencia" type="button" class="btn btn-primary"><i data-lucide="save"></i>Guardar Lista</button>
+            </div>
+            <div class="table-wrap"><table id="prof-tabla-asistencia"></table></div>
+          </article>
+        </section>
+
+        <!-- ========== PROFESOR 3: PUBLICAR CALIFICACIONES ========== -->
+        <section id="tab-prof-notas" class="tab-panel prof-only">
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="file-pen-line"></i> Publicar y Actualizar Calificaciones</h2></div>
+            <form id="form-prof-nota" class="grid-form">
+              <input id="prof-nota-id" type="hidden" />
+              <select id="prof-nota-asignatura" required><option value="">Selecciona asignatura...</option></select>
+              <select id="prof-nota-estudiante" required><option value="">Selecciona estudiante...</option></select>
+              <input id="prof-nota-periodo" type="text" value="2026-C3" placeholder="Período" required />
+              <input id="prof-nota-valor" type="number" step="0.01" min="0" max="100" placeholder="Nota (0-100)" required />
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Publicar Nota</button>
+                <button type="button" id="btn-prof-nota-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+              </div>
+            </form>
+            <div class="table-wrap"><table id="prof-tabla-notas"></table></div>
+          </article>
+        </section>
+        
+        <!-- ========== ESTUDIANTE 1: APPLE BENTO DASHBOARD ========== -->
+        <section id="tab-est-inicio" class="tab-panel student-only active">
+          <div id="est-welcome-bar" class="welcome-bar"></div>
+          <div id="est-bento-kpis" class="bento-kpis"></div>
+
+          <div class="two-col">
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="bookmark-check"></i> Mis Materias del Período</h2></div>
+              <div class="table-wrap"><table id="est-dashboard-inscritas"></table></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="compass"></i> Accesos Rápidos</h2></div>
+              <div id="est-dashboard-accesos" class="bento-actions-grid"></div>
+              <h3 style="font-size:0.86rem;color:var(--muted);margin-bottom:10px;">Últimos Anuncios</h3>
+              <div id="est-dashboard-anuncios" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== ESTUDIANTE 2: SELECCIÓN MATRIZ SEMANAL ========== -->
+        <section id="tab-est-seleccion" class="tab-panel student-only">
+          <article class="glass-card">
+            <div class="card-header">
+              <h2><i data-lucide="list-checks"></i> Selección de Asignaturas</h2>
+              <span id="resumen-seleccion" class="chip-muted">Créditos: 0</span>
+            </div>
+            <div class="inline-bar" style="margin-bottom:14px;">
+              <input id="filtro-sel-texto" type="text" placeholder="Buscar por código o nombre de asignatura..." />
+              <select id="filtro-sel-recinto" style="max-width:230px;">
+                <option value="">Todos los recintos</option>
+              </select>
+              <select id="filtro-sel-dia" style="max-width:210px;">
+                <option value="">Todos los días</option>
+                <option value="Lunes">Lunes</option><option value="Martes">Martes</option>
+                <option value="Miércoles">Miércoles</option><option value="Jueves">Jueves</option>
+                <option value="Viernes">Viernes</option><option value="Sábado">Sábado</option>
+              </select>
+            </div>
+            <div class="table-wrap"><table id="tabla-seleccion-matriz"></table></div>
+          </article>
+        </section>
+
+        <!-- ========== ESTUDIANTE 3: ESTADO FINANCIERO Y PAGOS ========== -->
+        <section id="tab-est-pagos" class="tab-panel student-only">
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="credit-card"></i> Balances Pendientes</h2></div>
+            <div class="table-wrap"><table id="tabla-pagos-pendientes"></table></div>
+            <div id="total-pendiente-banner" class="total-bar">TOTAL PENDIENTE: <strong>DOP 0.00</strong></div>
+            <div style="margin-top:12px;text-align:right;">
+              <button id="btn-pagar-demo" type="button" class="btn btn-primary"><i data-lucide="shield-check"></i>Realizar Pago en Línea (Demo)</button>
+            </div>
+          </article>
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="receipt"></i> Historial de Pagos Realizados</h2></div>
+            <div class="table-wrap"><table id="tabla-pagos-historial"></table></div>
+          </article>
+        </section>
+
+        <!-- ========== ESTUDIANTE 4: HISTÓRICO DE NOTAS ========== -->
+        <section id="tab-est-notas" class="tab-panel student-only">
+          <article class="glass-card">
+            <div class="card-header">
+              <h2><i data-lucide="award"></i> Histórico de Notas por Período</h2>
+              <button id="btn-imprimir-notas" type="button" class="btn btn-primary"><i data-lucide="printer"></i>Imprimir Récord</button>
+            </div>
+          </article>
+          <div id="contenedor-historico-notas" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </section>
+
+        <!-- ========== ADMIN: GESTIÓN ACADÉMICA ========== -->
+        <section id="tab-academico" class="tab-panel admin-only">
+          <article class="glass-card">
+            <div class="card-header">
+              <h2><i data-lucide="search"></i> Consulta Integral por Matrícula</h2>
+              <span class="chip-muted">Perfil · Notas · Pagos</span>
+            </div>
+            <div class="inline-bar">
+              <input id="buscar-matricula" type="text" placeholder="Ej. 2024-0001" value="2024-0001" />
+              <button id="btn-buscar-matricula" class="btn btn-primary"><i data-lucide="arrow-right"></i>Consultar</button>
+            </div>
+            <div id="resultado-matricula" class="lookup-result"></div>
+          </article>
+
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="users"></i> Gestión de Estudiantes</h2></div>
+            <form id="form-estudiante" class="grid-form">
+              <input id="est-id" type="hidden" />
+              <input id="est-matricula" type="text" placeholder="Matrícula (ej. 2026-0010)" required />
+              <input id="est-nombres" type="text" placeholder="Nombres" required />
+              <input id="est-apellidos" type="text" placeholder="Apellidos" required />
+              <input id="est-correo" type="email" placeholder="Correo institucional" required />
+              <input id="est-fecha" type="date" required />
+              <select id="est-carrera" required><option value="">Carrera...</option></select>
+              <select id="est-recinto" required><option value="">Recinto...</option></select>
+              <select id="est-estado"><option value="ACTIVO">ACTIVO</option><option value="INACTIVO">INACTIVO</option></select>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                <button type="button" id="btn-est-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+              </div>
+            </form>
+            <div class="table-wrap"><table id="tabla-estudiantes"></table></div>
+          </article>
+
+          <div class="two-col">
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="library"></i> Gestión de Asignaturas</h2></div>
+              <form id="form-asignatura" class="grid-form compact">
+                <input id="asig-id" type="hidden" />
+                <input id="asig-codigo" type="text" placeholder="Código (ej. INF-401)" required />
+                <input id="asig-nombre" type="text" placeholder="Nombre de asignatura" required />
+                <input id="asig-creditos" type="number" min="1" max="10" placeholder="Créditos" required />
+                <input id="asig-horas" type="number" min="1" max="12" placeholder="Horas/sem" required />
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                  <button type="button" id="btn-asig-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div class="table-wrap"><table id="tabla-asignaturas"></table></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="award"></i> Gestión de Calificaciones</h2></div>
+              <form id="form-calificacion" class="grid-form compact">
+                <input id="cal-id" type="hidden" />
+                <select id="cal-estudiante" required><option value="">Estudiante...</option></select>
+                <select id="cal-asignatura" required><option value="">Asignatura...</option></select>
+                <input id="cal-periodo" type="text" placeholder="Período (ej. 2026-C3)" value="2026-C3" required />
+                <input id="cal-nota" type="number" step="0.01" min="0" max="100" placeholder="Nota (0-100)" required />
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                  <button type="button" id="btn-cal-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div class="table-wrap"><table id="tabla-calificaciones"></table></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== COMPARTIDO: ANUNCIOS Y PROCESOS ========== -->
+        <section id="tab-institucional" class="tab-panel">
+          <div class="two-col">
+            <article class="glass-card">
+              <div class="card-header">
+                <h2><i data-lucide="bell"></i> Anuncios Institucionales</h2>
+                <label class="switch-label admin-only"><input id="toggle-anuncios-activos" type="checkbox" checked /> Solo activos</label>
+              </div>
+              <form id="form-anuncio" class="grid-form compact admin-only">
+                <input id="anu-id" type="hidden" />
+                <input id="anu-titulo" type="text" placeholder="Título del anuncio" required />
+                <input id="anu-categoria" type="text" placeholder="Categoría (Académico, Pagos...)" required />
+                <select id="anu-recinto"><option value="">Todos los recintos</option></select>
+                <select id="anu-activo"><option value="true">Activo</option><option value="false">Inactivo</option></select>
+                <textarea id="anu-contenido" rows="2" placeholder="Contenido del anuncio..." required></textarea>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="send"></i>Publicar</button>
+                  <button type="button" id="btn-anu-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div id="lista-anuncios" class="cards-stack"></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header">
+                <h2><i data-lucide="clipboard-list"></i> Procesos Institucionales</h2>
+                <label class="switch-label admin-only"><input id="toggle-procesos-activos" type="checkbox" checked /> Solo activos</label>
+              </div>
+              <form id="form-proceso" class="grid-form compact admin-only">
+                <input id="pro-id" type="hidden" />
+                <input id="pro-nombre" type="text" placeholder="Nombre del proceso" required />
+                <input id="pro-categoria" type="text" placeholder="Categoría (Registro, Becas...)" required />
+                <input id="pro-fecha" type="text" placeholder="Fecha límite (opcional)" />
+                <select id="pro-activo"><option value="true">Activo</option><option value="false">Inactivo</option></select>
+                <textarea id="pro-descripcion" rows="2" placeholder="Descripción..." required></textarea>
+                <textarea id="pro-requisitos" rows="2" placeholder="Requisitos..." required></textarea>
+                <textarea id="pro-pasos" rows="2" placeholder="Pasos a seguir..." required></textarea>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                  <button type="button" id="btn-pro-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div id="lista-procesos" class="cards-stack"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== COMPARTIDO: CAMPUS, MAPA Y HORARIOS ========== -->
+        <section id="tab-campus" class="tab-panel">
+          <article class="glass-card">
+            <div class="card-header">
+              <h2><i data-lucide="compass"></i> Mapa Interactivo de Recintos y Aulas</h2>
+              <div class="inline-bar compact-bar">
+                <select id="filtro-recinto-mapa"><option value="">Todos los recintos</option></select>
+                <button id="btn-mi-ubicacion" class="btn btn-primary"><i data-lucide="locate-fixed"></i>Mi ubicación</button>
+              </div>
+            </div>
+            <div id="info-geolocalizacion" class="geo-banner hidden"></div>
+            <div id="mapa-campus" class="map-box"></div>
+          </article>
+
+          <article class="glass-card">
+            <div class="card-header"><h2><i data-lucide="calendar-clock"></i> Horarios de Clases</h2></div>
+            <div class="table-wrap"><table id="tabla-horarios"></table></div>
+          </article>
+
+          <div class="two-col admin-only">
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="building-2"></i> Gestión de Recintos</h2></div>
+              <form id="form-recinto" class="grid-form compact">
+                <input id="rec-id" type="hidden" />
+                <input id="rec-nombre" type="text" placeholder="Nombre del recinto" required />
+                <input id="rec-ciudad" type="text" placeholder="Ciudad" required />
+                <input id="rec-direccion" type="text" placeholder="Dirección" required />
+                <input id="rec-telefono" type="text" placeholder="Teléfono" required />
+                <input id="rec-lat" type="number" step="any" placeholder="Latitud (ej. 18.4861)" required />
+                <input id="rec-lng" type="number" step="any" placeholder="Longitud (ej. -69.9312)" required />
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                  <button type="button" id="btn-rec-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div class="table-wrap"><table id="tabla-recintos"></table></div>
+            </article>
+
+            <article class="glass-card">
+              <div class="card-header"><h2><i data-lucide="door-open"></i> Gestión de Aulas</h2></div>
+              <form id="form-aula" class="grid-form compact">
+                <input id="aul-id" type="hidden" />
+                <select id="aul-recinto" required><option value="">Recinto...</option></select>
+                <input id="aul-codigo" type="text" placeholder="Código (ej. A-205)" required />
+                <input id="aul-edificio" type="text" placeholder="Edificio" required />
+                <input id="aul-piso" type="number" placeholder="Piso" required />
+                <input id="aul-capacidad" type="number" placeholder="Capacidad" required />
+                <input id="aul-lat" type="number" step="any" placeholder="Latitud" required />
+                <input id="aul-lng" type="number" step="any" placeholder="Longitud" required />
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary"><i data-lucide="save"></i>Guardar</button>
+                  <button type="button" id="btn-aul-cancelar" class="btn btn-ghost hidden">Cancelar</button>
+                </div>
+              </form>
+              <div class="table-wrap"><table id="tabla-aulas"></table></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== COMPARTIDO: ASISTENTE UTSD IA ========== -->
+        <section id="tab-asistente" class="tab-panel">
+          <article class="glass-card chat-card">
+            <div class="card-header">
+              <h2><i data-lucide="sparkles"></i> Asistente UTSD IA</h2>
+              <div class="inline-bar compact-bar">
+                <input id="chat-matricula" type="text" placeholder="Matrícula opcional (ej. 2024-0001)" value="2024-0001" />
+              </div>
+            </div>
+            <div class="quick-prompts">
+              <button type="button" class="chip-pregunta">¿Cuáles son mis calificaciones y pagos pendientes?</button>
+              <button type="button" class="chip-pregunta">¿Qué anuncios y procesos institucionales están activos?</button>
+              <button type="button" class="chip-pregunta">¿Qué horarios y aulas hay en el Recinto Santo Domingo?</button>
+            </div>
+            <div id="chat-mensajes" class="chat-messages">
+              <div class="msg msg-bot">
+                <p>Hola 👋 Soy el <strong>Asistente UTSD IA</strong>. Puedo responder sobre tus calificaciones, pagos, horarios, aulas, anuncios y procesos consultando los datos oficiales de la universidad.</p>
+              </div>
+            </div>
+            <form id="form-chat" class="chat-input-bar">
+              <input id="chat-input" type="text" placeholder="Escribe tu pregunta universitaria..." autocomplete="off" required />
+              <button id="btn-enviar-chat" type="submit" class="btn btn-primary"><i data-lucide="send"></i>Enviar</button>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
